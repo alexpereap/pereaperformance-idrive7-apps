@@ -613,6 +613,21 @@ async function runInner(impl) {
     }
     await app.start();
     if (hmi !== 'ID8') active();
+    const settings = new Settings(SPEC.settings);
+    // impl.background(bg): what the app does with or without its screens (app.json "autostart": true, an app the
+    // platform starts by itself); bg = { app, log, settings, signals, spec, dataDir }. What it returns is
+    // ctx.background for impl.start.
+    let background = null;
+    if (impl && impl.background) {
+        try {
+            background = await impl.background({ app, log, settings, signals: require('./signals'), spec: SPEC, dataDir: DATA_DIR });
+        } catch (e) { log.error('background start: ' + (e && e.stack || e)); }
+        if (!app.rhmiApplication) {
+            log.info('no screens for this start: running in the background');
+            if (hmi === 'ID8') { try { await app.initialized(); } catch (e) { log.warn('initialized: ' + e); } }
+            return;
+        }
+    }
     if (!app.rhmiApplication && hmi === 'ID8') {
         // a start for no screen (a background start reason): done, as the Store's and IterioDev's apps do
         diag('start', { hmi, sdk: sdkVersion, rhmi: false, reason: String(app.startReason) });
@@ -652,7 +667,6 @@ async function runInner(impl) {
     if (hmi === 'ID8' && !(app.isInitialized !== undefined || app.appStatusService !== undefined) && parseInt(sdkVersion, 10) < 40) {
         log.warn('iDrive 8 UI description with an oap-sdk that looks like iDrive 7\'s (' + sdkVersion + '): the package was built on another head unit?');
     }
-    const settings = new Settings(SPEC.settings);
     // a setting for one HMI only (app.json "hmi": ["ID8"]) is not offered on the other
     settings.schema.forEach((s) => { if (s.hmi && s.hmi.indexOf(hmi) < 0) s.hidden = true; });
     if (hmi === 'ID8') {
@@ -668,7 +682,7 @@ async function runInner(impl) {
             .concat(Object.keys(sig).map((i) => i.split('.').pop() + ': ' + sig[i]));
     };
     const ctx = {
-        app, ui, settings, log, spec: SPEC, dataDir: DATA_DIR, display, widget,
+        app, ui, settings, log, spec: SPEC, dataDir: DATA_DIR, display, widget, background,
         hmi,                                    // 'ID7' | 'ID8': the head unit's HMI
         signals: require('./signals'),
         theme: () => themes.theme(settings.get('theme')),

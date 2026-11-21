@@ -74,9 +74,11 @@ copied into every package next to the atlases.
 `apps/perea_cluster_themes` (the app, its layouts, baked fonts and theme pictures), `shared/` (the
 drawing engine on cluster-render), `bench/`, `tools/`, `scripts/deploy.sh`, `docs/cluster-themes.md`
 and `docs/images/` are taken from [bimmer-lab/apps](https://github.com/bimmer-lab/apps) at commit
-`ab81cee` (Cluster Themes 0.19.0): **MIT, Copyright (c) 2026 bimmer-lab**. Changed here: the app's
-id (`perea_cluster_themes`) and logging id, the bench staging the app without an SDK, and the tools'
-paths. `kit/runtime/car.js` and `readonly-diag.js` are that repository's versions of the kit's
+`d6a24a3` (Cluster Themes 0.19.8; first copied at `ab81cee`, 0.19.0): **MIT, Copyright (c) 2026
+bimmer-lab**. Changed here: the app's id (`perea_cluster_themes`) and logging id, the bench staging the
+app without an SDK, and the tools' paths. The start with the car (`impl.background` in
+`kit/runtime/mgu.js`, `"autostart"` in `kit/tools/build.py`) is upstream idrive7-apps' (above), as
+bimmer-lab's kit has it. `kit/runtime/car.js` and `readonly-diag.js` are that repository's versions of the kit's
 modules; `sim.js`, `dids.js`, `hud_claim.js` and `pack.js` are upstream idrive7-apps' (above).
 
 The app's own `NOTICE` (`apps/perea_cluster_themes/NOTICE`, copied into every package) is the full

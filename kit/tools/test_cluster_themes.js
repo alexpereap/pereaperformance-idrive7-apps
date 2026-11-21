@@ -3,8 +3,9 @@
 // Cluster Themes (apps/perea_cluster_themes) from this repository's build: stage it (build.py --preview-only,
 // with the app.json "shared" files and the hud.pack), start it in the kit's stub head unit and let it draw
 // its default theme on the bench's stand-in cluster-render (bench/server.js). Passes when the theme's layers
-// are all registered there with their pixels, and the app neither threw nor left. No SDK, cluster-render or
-// car needed:
+// are all registered there with their pixels, and the app neither threw nor left. Twice: opened from the apps
+// menu, and started by the car without its screens (app.json "autostart": main.js background() draws by itself).
+// No SDK, cluster-render or car needed:
 //   node kit/tools/test_cluster_themes.js
 
 const assert = require('assert');
@@ -48,12 +49,13 @@ const scene = (port) => new Promise((resolve, reject) => {
     req.on('error', (e) => { if (e.code !== 'ECONNRESET') reject(e); });
 });
 
-(async () => {
+async function pass(label, extraEnv) {
+    console.log('--    ' + label);
     const data = fs.mkdtempSync(path.join(os.tmpdir(), 'cluster-themes-'));
     const port = await freePort();
     const bench = spawn(process.execPath, [path.join(root, 'bench', 'server.js'), APP], {
         cwd: root, stdio: ['ignore', 'pipe', 'pipe'],
-        env: Object.assign({}, process.env, { BENCH_PORT: String(port), BENCH_DATA: data }),
+        env: Object.assign({}, process.env, { BENCH_PORT: String(port), BENCH_DATA: data }, extraEnv || {}),
     });
     let out = '';
     const lines = () => out.split('\n');
@@ -86,6 +88,10 @@ const scene = (port) => new Promise((resolve, reject) => {
         }
         console.log('ok    staged with ' + spec.shared.length + ' shared files, hud.pack and the kit modules the engine needs');
 
+        if (extraEnv && extraEnv.BENCH_NO_SCREENS) {
+            await until('the background start', () => lines().find((l) => /no screens for this start: running in the background/.test(l)));
+            console.log('ok    started without its screens, as the car starts it');
+        }
         // the engine's own count of the default theme's layers ...
         const built = await until('the default theme', () => lines().map((l) => /layout "([^"]+)": (\d+) widgets, (\d+) layers/.exec(l)).find(Boolean));
         assert.strictEqual(built[1], theme, 'the default theme is drawn');
@@ -110,9 +116,14 @@ const scene = (port) => new Promise((resolve, reject) => {
         const bad = fatal();
         assert.ok(!bad, 'while running: ' + bad + '\n' + out);
         console.log('ok    still up after 4 s of the demo drive, nothing thrown');
-        console.log('cluster themes: all ok');
     } finally {
         if (!exited) bench.kill('SIGTERM');
         fs.rmSync(data, { recursive: true, force: true });
     }
+}
+
+(async () => {
+    await pass('opened from the apps menu');
+    await pass('started by the car ("autostart"), no screens', { BENCH_NO_SCREENS: '1' });
+    console.log('cluster themes: all ok');
 })().catch((e) => { console.error(e && e.message || e); process.exit(1); });

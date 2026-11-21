@@ -1,6 +1,6 @@
 # Cluster Themes: developing
 
-Cluster Themes (`apps/perea_cluster_themes`) is a copy of [bimmer-lab/apps](https://github.com/bimmer-lab/apps)' app (0.19.0, commit `ab81cee`). This page is that repository's `docs/DEVELOPING.md`, adjusted to this one. It mentions HUD Widgets, bimmer-lab's second app on the same engine, which is not here; `design/` and `research/` are folders next to bimmer-lab's repository, not part of either.
+Cluster Themes (`apps/perea_cluster_themes`) is a copy of [bimmer-lab/apps](https://github.com/bimmer-lab/apps)' app (0.19.8, commit `d6a24a3`; first copied at 0.19.0, `ab81cee`). To bring a newer version over: the files under `apps/cluster_themes`, `shared/`, `bench/`, `tools/` and `kit/runtime/car.js` keep bimmer-lab's paths and text, so `git diff <old>..<new>` in their repository names what to copy; `app.json` keeps this repository's `id`, `loggingId` and `locales`, and what they change in their kit (`kit/runtime/mgu.js`, `kit/tools/build.py`, `kit/tools/hu-stub.js`) is ported by hand to the kit here. This page is that repository's `docs/DEVELOPING.md`, adjusted to this one. It mentions HUD Widgets, bimmer-lab's second app on the same engine, which is not here; `design/` and `research/` are folders next to bimmer-lab's repository, not part of either.
 
 ## Repo layout
 
@@ -26,7 +26,7 @@ mgu-repo.json     tells the Store how to build the apps (Cluster Themes has its 
 
 BMW's app manager installs an app against the head unit's interface catalog (`/etc/oap/someip/someip-interfaces.json`) and refuses the whole app for one field, method, access or instance of `app.json` `"signals"` that the catalog lacks. The Store shows only the first line of that refusal: `generateSomeipInterfaces::generateSomeipInterfaces({ userId: ...`.
 
-- An interface is asked for by instance `1` unless its entry names one (`"_instances": "HMI_CID"`); `kit/runtime/car.js` opens `1` too unless the engine passes `$instance` with the same name (`shared/hud.js`, `MEDIA_INSTANCE`).
+- An interface is asked for by instance `1` unless its entry names one (`"_instances": "HMI_CID"`); `kit/runtime/car.js` opens `1` too unless the engine passes `$instance` with the same name (`shared/hud.js`, the media interface).
 - `kit/tools/build.py` `fit_to_unit()` (from upstream idrive7-apps) takes out of the manifest what the catalog of the unit it builds on lacks, prints it, and writes `kit/missing-interfaces.json`, which the app logs at each start. On a PC there is no catalog and nothing is taken out.
 - To check an app against a catalog copied from a car (`scp root@<unit>:/etc/oap/someip/someip-interfaces.json captures/`, gitignored):
 
@@ -35,6 +35,10 @@ MGU_SOMEIP_CATALOG=captures/someip-interfaces.json python3 kit/tools/build.py --
 ```
 
   A line `this unit has no ... - built without it: ...` names each thing that unit lacks; no such line means the manifest fits.
+
+## Start with the car
+
+`app.json` `"autostart": true` makes the build mark the package `mguAppStartType: autostart`, and the head unit then starts the app by itself, without its screens. The kit calls `main.js` `background(bg)` first on every start (`kit/runtime/mgu.js`): it starts the engine unless the setting *Start with the car* is off, and `start(ctx)` reuses it as `ctx.background` when the app is opened. On the bench, `BENCH_NO_SCREENS=1 node bench/server.js` starts the app the way the car does.
 
 ## Test on the PC
 
