@@ -121,6 +121,9 @@ setInterval(() => {
     // tyres (TPMS, the fields the car answers a read with): pressure in 0.1 bar, temperature raw - 40 C; the rear pair a notch higher
     const tp = Math.round(num('tyreP', 2.3) * 10), tt = Math.round(num('tyreT', 24) + 40);
     hu.feed('de.bmw.infotainment.vehicle.TPMS', 'statusTyrePressure', { actualValuePressureTyreFLH: tp, actualValuePressureTyreFRH: tp, actualValuePressureTyreRLH: tp + 2, actualValuePressureTyreRRH: tp + 2 });
+    // (this repository) the intake air temperature, C: on the car it is read from the engine unit over the diagnostic link,
+    // which the bench has not got, so a POST's `intake` is put where that reading lands (hud.js intakeDme)
+    if (hud && typeof v.intake === 'number' && isFinite(v.intake)) { hud.intakeDme = v.intake; hud.intakeDmeAt = Date.now(); }
     hu.feed('de.bmw.infotainment.vehicle.TPMS', 'statusTyreTemperature', { actualValueTemperatureTyreFLH: tt, actualValueTemperatureTyreFRH: tt, actualValueTemperatureTyreRLH: tt + 3, actualValueTemperatureTyreRRH: tt + 3 });
 }, 50);
 

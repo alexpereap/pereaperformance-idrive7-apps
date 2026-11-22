@@ -8,15 +8,16 @@
 
 ## What this repository adds
 
-The app's code is bimmer-lab's 0.19.8 as it is. What is this repository's own:
+The app's code is bimmer-lab's 0.19.8 as it is, but for one layout. What is this repository's own:
 
+- **GT3: a third readout under the gear** (0.19.9). Coolant on the left, **intake air** in the middle and oil on the right, with even gaps between them; bimmer-lab's GT3 has the two outer ones. The middle one is a readout slot like the others (*centre, middle* on the Readouts tab), so it can show something else. The intake air temperature is read from the engine unit over the read-only diagnostic link; where a car's engine unit does not answer it, the readout shows `--`.
 - **Its own id and Store entry**: `perea_cluster_themes`, listed for iDrive 7 only, so it can sit beside bimmer-lab's own `cluster_themes`.
 - **This repository's kit under it.** The apps here share one kit, which also serves iDrive 8; what the app needs from bimmer-lab's kit is ported to it: the start with the car (`impl.background`, app.json `"autostart"`), the instance an interface is opened by, and the build that copies `shared/` and fits the SOME/IP manifest to the head unit it builds on.
 - **A start test** (`kit/tools/test_cluster_themes.js`: opened, and started by the car without its screens) and the bench staging the app without BMW's SDK, on Linux too.
 
 **Where the install fix came from.** bimmer-lab's 0.19.0 was refused on install by BMW's app manager (`generateSomeipInterfaces`; [their issue #26](https://github.com/bimmer-lab/apps/issues/26)): it asked for the head unit's now playing (`HmiMediaState`) by instance `1`, and the units name its instances `HMI_CID`, `HMI_FoMo_Left` and `HMI_FoMo_Right`. The cause was tracked down in this copy and the fix confirmed on a car here (0.19.1, 2026-11-18); bimmer-lab shipped the same fix in their 0.19.1 and later the safety net that leaves out signals a car lacks. Since 0.19.8 this copy carries their code for it.
 
-**On a car:** this copy's 0.19.1 was installed from this repository on an iDrive 7 car on 2026-11-18 and ran there. 0.19.8 (the separate Temperature and Pressure units, the start with the car, the plug-in hybrid modes) has only been run on the bench here so far.
+**On a car:** this copy's 0.19.1 was installed from this repository on an iDrive 7 car on 2026-11-18 and ran there. 0.19.8 (the separate Temperature and Pressure units, the start with the car, the plug-in hybrid modes) and 0.19.9 (GT3's third readout) have only been run on the bench here so far.
 
 Working on it: [docs/cluster-themes.md](../../docs/cluster-themes.md).
 

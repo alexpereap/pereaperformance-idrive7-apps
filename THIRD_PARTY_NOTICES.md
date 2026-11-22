@@ -75,8 +75,9 @@ copied into every package next to the atlases.
 drawing engine on cluster-render), `bench/`, `tools/`, `scripts/deploy.sh`, `docs/cluster-themes.md`
 and `docs/images/` are taken from [bimmer-lab/apps](https://github.com/bimmer-lab/apps) at commit
 `d6a24a3` (Cluster Themes 0.19.8; first copied at `ab81cee`, 0.19.0): **MIT, Copyright (c) 2026
-bimmer-lab**. Changed here: the app's id (`perea_cluster_themes`) and logging id, the bench staging the
-app without an SDK, and the tools' paths. The start with the car (`impl.background` in
+bimmer-lab**. Changed here: the app's id (`perea_cluster_themes`) and logging id, the GT3 layout's third
+readout (`hud/layouts/gt3.json` and its picture), the bench staging the app without an SDK and taking a
+manual intake temperature, and the tools' paths. The start with the car (`impl.background` in
 `kit/runtime/mgu.js`, `"autostart"` in `kit/tools/build.py`) is upstream idrive7-apps' (above), as
 bimmer-lab's kit has it. `kit/runtime/car.js` and `readonly-diag.js` are that repository's versions of the kit's
 modules; `sim.js`, `dids.js`, `hud_claim.js` and `pack.js` are upstream idrive7-apps' (above).

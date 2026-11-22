@@ -7,7 +7,8 @@ apps/<app>/hud/previews/<layout>.json = { big, small[, full]: {w, h, z} } (full:
 zlib-deflated RGBA rows (opaque). The build packs hud/ into hud.pack; previews.js inflates them.
 
     # the app's bench must be running (node bench/server.js <app>, BENCH_PORT=...)
-    python3 -I tools/previews.py perea_cluster_themes 8078
+    python3 -I tools/previews.py perea_cluster_themes 8078            # every theme
+    python3 -I tools/previews.py perea_cluster_themes 8078 gt3 m      # only these
 
 The bench's settings are put back afterwards. The raw shots are kept in out/previews-src/<app>/ (gitignored).
 Chrome: CHROME=/path/to/chrome, else the first of google-chrome, chromium, chromium-browser on PATH.
@@ -29,7 +30,7 @@ CHROME = os.environ.get('CHROME') or next((p for p in (shutil.which(n) for n in 
                                           '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 SKIP = {'off', 'grid', 'mapcal', 'wincal'}           # calibration layouts get no picture
 # the values every picture shows: 3rd gear at 4200 rpm, 61 mph, warm engine, a little boost, braking into a left turn
-SIGNALS = {'rpm': 4200, 'speed': 98, 'gear': 3, 'oil': 95, 'coolant': 90, 'boost': 1.1, 'torque': 290,
+SIGNALS = {'rpm': 4200, 'speed': 98, 'gear': 3, 'oil': 95, 'coolant': 90, 'intake': 31, 'boost': 1.1, 'torque': 290,
            'fuelL': 38, 'range': 310, 'ambient': 18, 'tyreP': 2.4, 'tyreT': 30, 'gLat': 0.42, 'gLong': -0.3,
            # a made-up song for the Vector layouts' music panel (the bench feeds it as the head unit's now playing)
            'mediaTitle': 'Demo Song', 'mediaArtist': 'Artist Name', 'mediaElapsed': 83, 'mediaTotal': 250}
@@ -80,6 +81,8 @@ def main():
     target = spec.get('config', {}).get('target', 'hud')
     sz = SIZES['panel' if target == 'panel' else 'hud']
     layouts = [o[0] for o in next(s for s in spec['settings'] if s['key'] == 'hudLayout')['options'] if o[0] not in SKIP]
+    if len(sys.argv) > 3:            # only the layouts named
+        layouts = [n for n in layouts if n in sys.argv[3:]]
     data = os.path.join(ROOT, 'bench', '.data', app, 'settings.json')
     saved = json.load(open(data)) if os.path.exists(data) else {}
     defaults = {s['key']: s.get('default') for s in spec['settings']}

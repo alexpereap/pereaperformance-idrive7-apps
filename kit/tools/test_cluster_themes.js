@@ -5,6 +5,7 @@
 // its default theme on the bench's stand-in cluster-render (bench/server.js). Passes when the theme's layers
 // are all registered there with their pixels, and the app neither threw nor left. Twice: opened from the apps
 // menu, and started by the car without its screens (app.json "autostart": main.js background() draws by itself).
+// And this repository's change to bimmer-lab's GT3 layout: a third readout under the gear (intake air, slot 8).
 // No SDK, cluster-render or car needed:
 //   node kit/tools/test_cluster_themes.js
 
@@ -48,6 +49,27 @@ const scene = (port) => new Promise((resolve, reject) => {
     });
     req.on('error', (e) => { if (e.code !== 'ECONNRESET') reject(e); });
 });
+
+/** GT3 as this repository has it: coolant, intake air and oil under the gear, each a readout slot, in that order. */
+function gt3Readouts() {
+    const lay = JSON.parse(fs.readFileSync(path.join(root, 'apps', APP, 'hud', 'layouts', 'gt3.json'), 'utf8'));
+    const slot = (id) => lay.slots.find((s) => s.id === id);
+    assert.deepStrictEqual(['6', '8', '7'].map((id) => slot(id) && slot(id).default), ['coolant', 'intake', 'oil'], 'slots 6, 8, 7 default to coolant, intake, oil');
+    assert.deepStrictEqual(lay.slots.map((s) => s.id).slice(-3), ['6', '8', '7'], 'the middle slot is listed between the two it sits between');
+    const w = (id) => { const x = lay.widgets.find((y) => y.id === id); assert.ok(x, 'widget ' + id); return x; };
+    const row = ['water_label', 'water', 'intake_label', 'intake', 'oil_label', 'oil'].map(w);
+    const box = lay.widgets.find((y) => y.id === 'frame').boxes.find((b) => b.id === 'gear_box');
+    row.forEach((x, i) => {
+        assert.strictEqual(x.toggle, '!mapUp', x.id + ' shows with the gear box');
+        assert.ok(x.x >= box.x + 16 && x.x + x.w <= box.x + box.w - 16 && x.y > box.y && x.y + x.h <= box.y + box.h, x.id + ' is inside the gear box');
+        if (i) assert.ok(row[i - 1].x + row[i - 1].w <= x.x, row[i - 1].id + ' ends before ' + x.id + ' (no overlap: the sheets stay as they are)');
+    });
+    [['water', '6'], ['intake', '8'], ['oil', '7']].forEach(([id, s]) => {
+        assert.strictEqual(w(id + '_label').text, '{{slotHeadU:' + s + '}}'); assert.strictEqual(w(id).slot, s);
+        assert.strictEqual(w(id + '_label').x + w(id + '_label').w + 8, w(id).x, id + ': the value starts 8 px after its heading');
+    });
+    console.log('ok    GT3: coolant, intake air (slot 8) and oil under the gear, left to right');
+}
 
 async function pass(label, extraEnv) {
     console.log('--    ' + label);
@@ -123,6 +145,7 @@ async function pass(label, extraEnv) {
 }
 
 (async () => {
+    gt3Readouts();
     await pass('opened from the apps menu');
     await pass('started by the car ("autostart"), no screens', { BENCH_NO_SCREENS: '1' });
     console.log('cluster themes: all ok');

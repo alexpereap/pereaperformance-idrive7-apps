@@ -26,11 +26,13 @@ from this repository: no BMW SDK leaves the car, and none is in this repository.
 **Credit.** Cluster Themes was made by [bimmer-lab](https://github.com/bimmer-lab/apps): the themes, the
 centre-screen page, the drawing engine in `shared/`, the bench and the tools are their work, on
 [cluster-render](https://github.com/robertnisipeanu/idrive-apps) by Robert Nisipeanu. The app here is their
-0.19.8 as it is: separate **Temperature** and **Pressure** units beside Units (km/h with °F and psi, for
+0.19.8: separate **Temperature** and **Pressure** units beside Units (km/h with °F and psi, for
 example), the theme coming up by itself when the car starts (*Start with the car*), plug-in hybrid drive
 modes. What this repository adds to it is small:
 
 - Its own id (`perea_cluster_themes`) and Store entry, for iDrive 7 only.
+- In the GT3 theme, a third readout under the gear: intake air temperature between coolant and oil
+  (0.19.9; a change to that one layout).
 - This repository's kit under it, with what the app needs ported from bimmer-lab's: the start with the
   car (`impl.background`), and the build that copies `shared/` and fits an app's SOME/IP manifest to
   the head unit it builds on (`fit_to_unit()`, from idrive7-apps; it holds for every app here).
